@@ -36,6 +36,7 @@ class Settings(BaseModel):
     jicoo_webhook_secret: str = os.getenv("JICOO_WEBHOOK_SECRET", "")
     jicoo_base_url: str = os.getenv("JICOO_BASE_URL", "https://api.jicoo.com")
     data_file: Path = Path(os.getenv("DATA_FILE", "data/store.json"))
+    static_dir: Path = Path(os.getenv("STATIC_DIR", "static"))
 
 
 settings = Settings()

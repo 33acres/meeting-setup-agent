@@ -28,3 +28,16 @@ def test_create_meeting_spec(tmp_path, monkeypatch):
     assert payload["meeting_spec"]["title"] == "実案件 打ち合わせ"
     assert payload["meeting_spec"]["counterparty"]["email"] == "yamada@example.com"
     assert payload["external_refs"]["jicoo_status"] == "NOT_CREATED"
+
+
+def test_index_inlines_assets():
+    client = TestClient(main_module.app)
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+    assert "<style>" in response.text
+    assert "<script>" in response.text
+    assert "/static/styles.css" not in response.text
+    assert "/static/app.js" not in response.text
+    assert response.headers["cache-control"] == "no-store, max-age=0"

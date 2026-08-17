@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.jicoo import JicooClient
@@ -21,8 +21,24 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 @app.get("/")
-async def index() -> FileResponse:
-    return FileResponse("static/index.html")
+async def index() -> HTMLResponse:
+    html = _render_index()
+    return HTMLResponse(
+        html,
+        headers={
+            "Cache-Control": "no-store, max-age=0",
+        },
+    )
+
+
+def _render_index() -> str:
+    template = settings.static_dir.joinpath("index.html").read_text(encoding="utf-8")
+    styles = settings.static_dir.joinpath("styles.css").read_text(encoding="utf-8")
+    script = settings.static_dir.joinpath("app.js").read_text(encoding="utf-8")
+    return (
+        template.replace('<link rel="stylesheet" href="/static/styles.css" />', f"<style>{styles}</style>")
+        .replace('<script src="/static/app.js"></script>', f"<script>{script}</script>")
+    )
 
 
 @app.get("/api/meeting-specs")
