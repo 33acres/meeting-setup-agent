@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from app.models import JicooApiError, JicooBooking, MeetingSpec
+from app.models import AvailableSchedule, JicooApiError, JicooBooking, MeetingSpec
 from app.settings import Settings
 
 
@@ -52,6 +52,35 @@ class JicooClient:
         )
         booking_payload = payload.get("booking") or payload.get("data") or payload
         return JicooBooking.model_validate(booking_payload)
+
+    async def available_schedules(
+        self,
+        *,
+        event_type_id: str,
+        period_start: datetime,
+        period_end: datetime,
+    ) -> list[AvailableSchedule]:
+        event_type = await self._resolve_event_type(event_type_id)
+        payload = await self._request(
+            "GET",
+            f"/v1/event_types/{event_type.event_type_id}/available_schedules",
+            params={
+                "periodStart": _jicoo_datetime(period_start),
+                "periodEnd": _jicoo_datetime(period_end),
+            },
+        )
+        items = payload.get("data") or []
+        schedules: list[AvailableSchedule] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            schedules.append(
+                AvailableSchedule(
+                    started_at=datetime.fromisoformat(item["startedAt"]),
+                    remaining_capacity=int(item.get("remainingCapacity") or 0),
+                )
+            )
+        return schedules
 
     async def get_booking(self, uid: str) -> JicooBooking:
         payload = await self._request("GET", f"/v1/bookings/{uid}")

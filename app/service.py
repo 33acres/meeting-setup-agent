@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Protocol
 
 from app.models import (
+    AvailableSchedule,
     CommitResult,
     CommitState,
     ExternalRefs,
@@ -22,6 +24,15 @@ class BookingClient(Protocol):
         ...
 
     async def get_booking(self, uid: str) -> JicooBooking:
+        ...
+
+    async def available_schedules(
+        self,
+        *,
+        event_type_id: str,
+        period_start,
+        period_end,
+    ) -> list[AvailableSchedule]:
         ...
 
 
@@ -125,6 +136,15 @@ class MeetingService:
             self.store.upsert(record)
             updated.append(record)
         return updated
+
+    async def available_schedules(self, meeting_spec_id: str) -> list[AvailableSchedule]:
+        record = self._require_record(meeting_spec_id)
+        start = record.meeting_spec.start_datetime
+        return await self.client.available_schedules(
+            event_type_id=record.external_refs.jicoo_event_type_id,
+            period_start=start,
+            period_end=start + timedelta(days=7),
+        )
 
     def _require_record(self, meeting_spec_id: str) -> MeetingRecord:
         record = self.store.get(meeting_spec_id)

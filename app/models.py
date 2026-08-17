@@ -75,6 +75,15 @@ class CommitResult(BaseModel):
     message: str
 
 
+class AvailableSchedule(BaseModel):
+    started_at: datetime
+    remaining_capacity: int
+
+
+class ScheduleUpdate(BaseModel):
+    started_at: datetime
+
+
 class JicooBooking(BaseModel):
     model_config = ConfigDict(extra="allow")
 

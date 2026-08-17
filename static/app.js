@@ -15,6 +15,8 @@ const el = {
   commit: document.querySelector("#commit"),
   message: document.querySelector("#message"),
   refresh: document.querySelector("#refresh"),
+  loadSchedules: document.querySelector("#load-schedules"),
+  schedules: document.querySelector("#schedules"),
 };
 
 async function loadInitial() {
@@ -42,6 +44,24 @@ async function commit() {
   const result = await response.json();
   state.record = result.record;
   el.message.textContent = result.message;
+  render();
+}
+
+async function loadSchedules() {
+  el.schedules.textContent = "空き枠を取得中です";
+  const response = await fetch(`/api/meeting-specs/${state.meetingId}/available-schedules`);
+  const result = await response.json();
+  renderSchedules(result.schedules || []);
+}
+
+async function selectSchedule(startedAt) {
+  const response = await fetch(`/api/meeting-specs/${state.meetingId}/schedule`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ started_at: startedAt }),
+  });
+  state.record = await response.json();
+  el.message.textContent = "候補日時を更新しました";
   render();
 }
 
@@ -73,6 +93,22 @@ function render() {
   }
 }
 
+function renderSchedules(schedules) {
+  el.schedules.innerHTML = "";
+  if (!schedules.length) {
+    el.schedules.textContent = "この範囲に空き枠はありません。";
+    return;
+  }
+  for (const schedule of schedules.slice(0, 12)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "schedule-button";
+    button.textContent = `${formatDate(schedule.started_at)} / 残り${schedule.remaining_capacity}`;
+    button.addEventListener("click", () => selectSchedule(schedule.started_at));
+    el.schedules.appendChild(button);
+  }
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat("ja-JP", {
     dateStyle: "medium",
@@ -82,6 +118,7 @@ function formatDate(value) {
 
 el.commit.addEventListener("click", commit);
 el.refresh.addEventListener("click", refresh);
+el.loadSchedules.addEventListener("click", loadSchedules);
 loadInitial().catch((error) => {
   el.message.textContent = error.message;
 });

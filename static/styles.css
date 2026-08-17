@@ -132,7 +132,9 @@ h1 {
 }
 
 .primary-button,
-.icon-button {
+.icon-button,
+.small-button,
+.schedule-button {
   border: 0;
   border-radius: 6px;
   cursor: pointer;
@@ -163,6 +165,33 @@ h1 {
   background: var(--surface);
   color: var(--ink);
   font-size: 20px;
+}
+
+.small-button {
+  min-height: 32px;
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.schedule-list {
+  display: grid;
+  gap: 8px;
+}
+
+.schedule-button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  padding: 8px 10px;
+}
+
+.schedule-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .message {

@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from app.models import (
+    CommitState,
     Counterparty,
     Evidence,
     ExternalRefs,
@@ -49,6 +50,23 @@ class JsonStore:
             records.append(record)
             self._write_records(records)
             return record
+
+    def update_schedule(self, meeting_spec_id: str, started_at: datetime) -> MeetingRecord:
+        with self._lock:
+            record = self.get(meeting_spec_id)
+            if record is None:
+                raise KeyError(f"MeetingSpec not found: {meeting_spec_id}")
+            duration = record.meeting_spec.end_datetime - record.meeting_spec.start_datetime
+            record.meeting_spec.start_datetime = started_at
+            record.meeting_spec.end_datetime = started_at + duration
+            record.meeting_spec.candidates = [started_at]
+            record.external_refs = ExternalRefs(
+                meeting_spec_id=record.meeting_spec.id,
+                jicoo_event_type_id=self.event_type_id,
+            )
+            record.commit_state = CommitState.NOT_STARTED
+            record.reply_text = None
+            return self.upsert(record)
 
     def find_by_booking_uid(self, booking_uid: str) -> MeetingRecord | None:
         with self._lock:

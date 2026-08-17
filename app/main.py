@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.jicoo import JicooClient
-from app.models import JicooBooking
+from app.models import JicooBooking, ScheduleUpdate
 from app.service import MeetingService
 from app.settings import settings
 from app.store import JsonStore
@@ -45,6 +45,24 @@ async def commit_meeting_spec(meeting_spec_id: str) -> dict[str, Any]:
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return result.model_dump(mode="json")
+
+
+@app.get("/api/meeting-specs/{meeting_spec_id}/available-schedules")
+async def available_schedules(meeting_spec_id: str) -> dict[str, Any]:
+    try:
+        schedules = await service.available_schedules(meeting_spec_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"schedules": [schedule.model_dump(mode="json") for schedule in schedules]}
+
+
+@app.patch("/api/meeting-specs/{meeting_spec_id}/schedule")
+async def update_schedule(meeting_spec_id: str, body: ScheduleUpdate) -> dict[str, Any]:
+    try:
+        record = store.update_schedule(meeting_spec_id, body.started_at)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return record.model_dump(mode="json")
 
 
 @app.post("/api/jicoo/webhook")
