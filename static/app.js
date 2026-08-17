@@ -20,6 +20,7 @@ const el = {
   schedules: document.querySelector("#schedules"),
   meetingSelect: document.querySelector("#meeting-select"),
   form: document.querySelector("#meeting-form"),
+  formStart: document.querySelector("#form-start"),
 };
 
 async function loadInitial() {
@@ -45,11 +46,17 @@ async function refresh() {
 async function createMeeting(event) {
   event.preventDefault();
   const formData = new FormData(el.form);
+  const startValue = formData.get("start_datetime");
+  if (!isQuarterHour(startValue)) {
+    el.message.textContent = "開始日時の分は 00 / 15 / 30 / 45 から選んでください。";
+    el.formStart.focus();
+    return;
+  }
   const payload = {
     title: formData.get("title"),
     counterparty_name: formData.get("counterparty_name"),
     counterparty_email: formData.get("counterparty_email"),
-    start_datetime: new Date(formData.get("start_datetime")).toISOString(),
+    start_datetime: new Date(startValue).toISOString(),
     duration_minutes: Number(formData.get("duration_minutes") || 30),
     evidence_quote: formData.get("evidence_quote") || "実際にMTGが決まったため",
     evidence_reason: "ユーザー入力で作成",
@@ -65,6 +72,27 @@ async function createMeeting(event) {
   el.form.reset();
   document.querySelector("#form-duration").value = "30";
   await loadInitial();
+}
+
+function normalizeStartInput() {
+  if (!el.formStart.value) return;
+  const date = new Date(el.formStart.value);
+  if (Number.isNaN(date.getTime())) return;
+  const roundedMinutes = Math.round(date.getMinutes() / 15) * 15;
+  date.setMinutes(roundedMinutes, 0, 0);
+  el.formStart.value = toLocalDateTimeValue(date);
+}
+
+function isQuarterHour(value) {
+  const date = new Date(value);
+  return !Number.isNaN(date.getTime()) && [0, 15, 30, 45].includes(date.getMinutes());
+}
+
+function toLocalDateTimeValue(date) {
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+    date.getHours(),
+  )}:${pad(date.getMinutes())}`;
 }
 
 async function commit() {
@@ -162,6 +190,8 @@ el.commit.addEventListener("click", commit);
 el.refresh.addEventListener("click", refresh);
 el.loadSchedules.addEventListener("click", loadSchedules);
 el.form.addEventListener("submit", createMeeting);
+el.formStart.addEventListener("change", normalizeStartInput);
+el.formStart.addEventListener("blur", normalizeStartInput);
 el.meetingSelect.addEventListener("change", async () => {
   state.meetingId = el.meetingSelect.value;
   await refresh();

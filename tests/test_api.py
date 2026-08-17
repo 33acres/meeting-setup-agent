@@ -30,6 +30,25 @@ def test_create_meeting_spec(tmp_path, monkeypatch):
     assert payload["external_refs"]["jicoo_status"] == "NOT_CREATED"
 
 
+def test_create_meeting_spec_rejects_non_quarter_hour(tmp_path, monkeypatch):
+    test_store = JsonStore(tmp_path / "store.json", "event-type-001")
+    monkeypatch.setattr(main_module, "store", test_store)
+    client = TestClient(main_module.app)
+
+    response = client.post(
+        "/api/meeting-specs",
+        json={
+            "title": "実案件 打ち合わせ",
+            "counterparty_name": "山田 太郎",
+            "counterparty_email": "yamada@example.com",
+            "start_datetime": "2026-08-24T02:44:00.000Z",
+            "duration_minutes": 30,
+        },
+    )
+
+    assert response.status_code == 422
+
+
 def test_index_inlines_assets():
     client = TestClient(main_module.app)
 

@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class ConfirmationStatus(StrEnum):
@@ -93,6 +93,13 @@ class MeetingSpecCreate(BaseModel):
     timezone: str = "Asia/Tokyo"
     evidence_quote: str = ""
     evidence_reason: str = ""
+
+    @field_validator("start_datetime")
+    @classmethod
+    def validate_quarter_hour(cls, value: datetime) -> datetime:
+        if value.minute not in {0, 15, 30, 45} or value.second or value.microsecond:
+            raise ValueError("start_datetime must be on a 15-minute boundary")
+        return value
 
     def to_record(self, *, meeting_spec_id: str, event_type_id: str) -> MeetingRecord:
         end_datetime = self.start_datetime + timedelta(minutes=self.duration_minutes)
