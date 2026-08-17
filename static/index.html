@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meeting Setup Agent</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="toolbar" aria-label="Meeting selection">
+        <div>
+          <p class="label">Human Commit Preview</p>
+          <h1>Meeting Setup Agent</h1>
+        </div>
+        <div class="toolbar-actions">
+          <select id="meeting-select" class="meeting-select" aria-label="MeetingSpec"></select>
+          <button id="refresh" class="icon-button" type="button" title="更新">↻</button>
+        </div>
+      </section>
+
+      <section class="form-band">
+        <form id="meeting-form" class="meeting-form">
+          <label>
+            件名
+            <input id="form-title" name="title" required />
+          </label>
+          <label>
+            相手の名前
+            <input id="form-name" name="counterparty_name" required />
+          </label>
+          <label class="date-field">
+            開始日時
+            <input id="form-date" name="start_date" type="date" required />
+          </label>
+          <label class="time-field">
+            時
+            <select id="form-hour" name="start_hour" required></select>
+          </label>
+          <fieldset class="minute-field">
+            <legend>分</legend>
+            <div class="minute-options" role="radiogroup" aria-label="開始分">
+              <label><input type="radio" name="start_minute" value="00" checked />00</label>
+              <label><input type="radio" name="start_minute" value="15" />15</label>
+              <label><input type="radio" name="start_minute" value="30" />30</label>
+              <label><input type="radio" name="start_minute" value="45" />45</label>
+            </div>
+          </fieldset>
+          <label>
+            長さ
+            <input id="form-duration" name="duration_minutes" type="number" min="15" max="240" step="15" value="30" required />
+          </label>
+          <label class="wide">
+            メモ
+            <input id="form-memo" name="memo" />
+          </label>
+          <button class="primary-button compact" type="submit">作成</button>
+        </form>
+      </section>
+
+      <section class="grid">
+        <article class="panel preview">
+          <div class="section-heading">
+            <p class="label">MeetingSpec</p>
+            <span id="status" class="status">loading</span>
+          </div>
+          <dl class="spec-list">
+            <div><dt>件名</dt><dd id="title"></dd></div>
+            <div><dt>相手</dt><dd id="counterparty"></dd></div>
+            <div><dt>日時</dt><dd id="schedule"></dd></div>
+            <div><dt>Timezone</dt><dd id="timezone"></dd></div>
+          </dl>
+          <button id="commit" class="primary-button" type="button">Commit</button>
+          <p id="message" class="message"></p>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <p class="label">Evidence</p>
+          </div>
+          <div id="evidence" class="evidence"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <p class="label">Available</p>
+            <button id="load-schedules" class="small-button" type="button">取得</button>
+          </div>
+          <div id="schedules" class="schedule-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <p class="label">ExternalRefs</p>
+          </div>
+          <pre id="refs" class="json"></pre>
+        </article>
+
+        <article class="panel">
+          <div class="section-heading">
+            <p class="label">Reply</p>
+          </div>
+          <pre id="reply" class="reply"></pre>
+        </article>
+      </section>
+    </main>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
