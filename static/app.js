@@ -20,8 +20,11 @@ const el = {
   schedules: document.querySelector("#schedules"),
   meetingSelect: document.querySelector("#meeting-select"),
   form: document.querySelector("#meeting-form"),
-  formStart: document.querySelector("#form-start"),
+  formDate: document.querySelector("#form-date"),
+  formHour: document.querySelector("#form-hour"),
 };
+
+initializeTimeControls();
 
 async function loadInitial() {
   const response = await fetch("/api/meeting-specs");
@@ -46,10 +49,10 @@ async function refresh() {
 async function createMeeting(event) {
   event.preventDefault();
   const formData = new FormData(el.form);
-  const startValue = formData.get("start_datetime");
+  const startValue = buildStartDateTime(formData);
   if (!isQuarterHour(startValue)) {
     el.message.textContent = "開始日時の分は 00 / 15 / 30 / 45 から選んでください。";
-    el.formStart.focus();
+    el.formDate.focus();
     return;
   }
   const payload = {
@@ -69,16 +72,36 @@ async function createMeeting(event) {
   el.message.textContent = "MeetingSpecを作成しました";
   el.form.reset();
   document.querySelector("#form-duration").value = "30";
+  setDefaultDateTime();
   await loadInitial();
 }
 
-function normalizeStartInput() {
-  if (!el.formStart.value) return;
-  const date = new Date(el.formStart.value);
-  if (Number.isNaN(date.getTime())) return;
-  const roundedMinutes = Math.round(date.getMinutes() / 15) * 15;
+function initializeTimeControls() {
+  for (let hour = 0; hour < 24; hour += 1) {
+    const option = document.createElement("option");
+    option.value = String(hour).padStart(2, "0");
+    option.textContent = `${String(hour).padStart(2, "0")}時`;
+    el.formHour.appendChild(option);
+  }
+  setDefaultDateTime();
+}
+
+function setDefaultDateTime() {
+  const date = new Date();
+  const roundedMinutes = Math.ceil(date.getMinutes() / 15) * 15;
   date.setMinutes(roundedMinutes, 0, 0);
-  el.formStart.value = toLocalDateTimeValue(date);
+  el.formDate.value = toLocalDateValue(date);
+  el.formHour.value = String(date.getHours()).padStart(2, "0");
+  const minute = String(date.getMinutes()).padStart(2, "0");
+  const minuteInput = document.querySelector(`input[name="start_minute"][value="${minute}"]`);
+  if (minuteInput) minuteInput.checked = true;
+}
+
+function buildStartDateTime(formData) {
+  const date = formData.get("start_date");
+  const hour = formData.get("start_hour");
+  const minute = formData.get("start_minute");
+  return `${date}T${hour}:${minute}`;
 }
 
 function isQuarterHour(value) {
@@ -91,6 +114,11 @@ function toLocalDateTimeValue(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
     date.getHours(),
   )}:${pad(date.getMinutes())}`;
+}
+
+function toLocalDateValue(date) {
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 async function commit() {
@@ -188,8 +216,6 @@ el.commit.addEventListener("click", commit);
 el.refresh.addEventListener("click", refresh);
 el.loadSchedules.addEventListener("click", loadSchedules);
 el.form.addEventListener("submit", createMeeting);
-el.formStart.addEventListener("change", normalizeStartInput);
-el.formStart.addEventListener("blur", normalizeStartInput);
 el.meetingSelect.addEventListener("change", async () => {
   state.meetingId = el.meetingSelect.value;
   await refresh();

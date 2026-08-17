@@ -95,7 +95,8 @@ h1 {
   font-weight: 700;
 }
 
-.meeting-form input {
+.meeting-form input,
+.meeting-form select {
   min-height: 42px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -103,6 +104,53 @@ h1 {
   background: var(--surface);
   color: var(--ink);
   font: inherit;
+}
+
+.minute-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.minute-field legend {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.minute-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.minute-options label {
+  position: relative;
+  display: grid;
+  min-height: 42px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.minute-options input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.minute-options label:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: white;
 }
 
 .compact {
@@ -292,12 +340,12 @@ h1 {
   }
 
   .meeting-form {
-    grid-template-columns: 1.2fr 0.8fr 1fr 0.9fr 120px;
+    grid-template-columns: 1.2fr 0.8fr 0.8fr 120px 180px 120px;
     align-items: end;
   }
 
   .meeting-form .wide {
-    grid-column: span 4;
+    grid-column: span 5;
   }
 
   .preview {

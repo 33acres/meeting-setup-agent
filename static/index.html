@@ -29,12 +29,25 @@
             相手の名前
             <input id="form-name" name="counterparty_name" required />
           </label>
-          <label>
+          <label class="date-field">
             開始日時
-            <input id="form-start" name="start_datetime" type="datetime-local" step="900" required />
+            <input id="form-date" name="start_date" type="date" required />
           </label>
+          <label class="time-field">
+            時
+            <select id="form-hour" name="start_hour" required></select>
+          </label>
+          <fieldset class="minute-field">
+            <legend>分</legend>
+            <div class="minute-options" role="radiogroup" aria-label="開始分">
+              <label><input type="radio" name="start_minute" value="00" checked />00</label>
+              <label><input type="radio" name="start_minute" value="15" />15</label>
+              <label><input type="radio" name="start_minute" value="30" />30</label>
+              <label><input type="radio" name="start_minute" value="45" />45</label>
+            </div>
+          </fieldset>
           <label>
-            分
+            長さ
             <input id="form-duration" name="duration_minutes" type="number" min="15" max="240" step="15" value="30" required />
           </label>
           <label class="wide">
