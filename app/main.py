@@ -1,0 +1,72 @@
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.jicoo import JicooClient
+from app.models import JicooBooking
+from app.service import MeetingService
+from app.settings import settings
+from app.store import JsonStore
+from app.webhook import verify_signature
+
+app = FastAPI(title="Meeting Setup Agent")
+store = JsonStore(settings.data_file, settings.jicoo_event_type_id)
+service = MeetingService(store, JicooClient(settings))
+
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
+
+@app.get("/")
+async def index() -> FileResponse:
+    return FileResponse("static/index.html")
+
+
+@app.get("/api/meeting-specs")
+async def list_meeting_specs() -> list[dict[str, Any]]:
+    return [record.model_dump(mode="json") for record in store.list_records()]
+
+
+@app.get("/api/meeting-specs/{meeting_spec_id}")
+async def get_meeting_spec(meeting_spec_id: str) -> dict[str, Any]:
+    record = store.get(meeting_spec_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail="MeetingSpec not found")
+    return record.model_dump(mode="json")
+
+
+@app.post("/api/meeting-specs/{meeting_spec_id}/commit")
+async def commit_meeting_spec(meeting_spec_id: str) -> dict[str, Any]:
+    try:
+        result = await service.commit(meeting_spec_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return result.model_dump(mode="json")
+
+
+@app.post("/api/jicoo/webhook")
+async def jicoo_webhook(request: Request) -> dict[str, Any]:
+    body = await request.body()
+    signature = request.headers.get("Jicoo-Webhook-Signature")
+    if not verify_signature(body, signature, settings.jicoo_webhook_secret):
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    payload = await request.json()
+    event_type = payload.get("event") or payload.get("type")
+    booking_payload = payload.get("booking") or payload.get("data") or {}
+    booking = JicooBooking.model_validate(booking_payload)
+
+    try:
+        record = await service.apply_webhook(booking.uid, event_type, booking)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return record.model_dump(mode="json")
+
+
+@app.post("/api/jicoo/poll")
+async def poll_jicoo() -> dict[str, Any]:
+    updated = await service.poll_requested()
+    return {"updated": [record.model_dump(mode="json") for record in updated]}
