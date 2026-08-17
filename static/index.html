@@ -13,7 +13,40 @@
           <p class="label">Human Commit Preview</p>
           <h1>Meeting Setup Agent</h1>
         </div>
-        <button id="refresh" class="icon-button" type="button" title="更新">↻</button>
+        <div class="toolbar-actions">
+          <select id="meeting-select" class="meeting-select" aria-label="MeetingSpec"></select>
+          <button id="refresh" class="icon-button" type="button" title="更新">↻</button>
+        </div>
+      </section>
+
+      <section class="form-band">
+        <form id="meeting-form" class="meeting-form">
+          <label>
+            件名
+            <input id="form-title" name="title" required />
+          </label>
+          <label>
+            相手の名前
+            <input id="form-name" name="counterparty_name" required />
+          </label>
+          <label>
+            メール
+            <input id="form-email" name="counterparty_email" type="email" required />
+          </label>
+          <label>
+            開始日時
+            <input id="form-start" name="start_datetime" type="datetime-local" required />
+          </label>
+          <label>
+            分
+            <input id="form-duration" name="duration_minutes" type="number" min="15" max="240" step="15" value="30" required />
+          </label>
+          <label class="wide">
+            根拠
+            <input id="form-evidence" name="evidence_quote" />
+          </label>
+          <button class="primary-button compact" type="submit">作成</button>
+        </form>
       </section>
 
       <section class="grid">

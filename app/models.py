@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from typing import Any
 
@@ -82,6 +82,49 @@ class AvailableSchedule(BaseModel):
 
 class ScheduleUpdate(BaseModel):
     started_at: datetime
+
+
+class MeetingSpecCreate(BaseModel):
+    title: str
+    counterparty_name: str
+    counterparty_email: EmailStr
+    start_datetime: datetime
+    duration_minutes: int = Field(default=30, ge=15, le=240)
+    timezone: str = "Asia/Tokyo"
+    evidence_quote: str = ""
+    evidence_reason: str = ""
+
+    def to_record(self, *, meeting_spec_id: str, event_type_id: str) -> MeetingRecord:
+        end_datetime = self.start_datetime + timedelta(minutes=self.duration_minutes)
+        evidence = []
+        if self.evidence_quote or self.evidence_reason:
+            evidence.append(
+                Evidence(
+                    quote=self.evidence_quote or "ユーザー入力",
+                    reason=self.evidence_reason or "入力フォームで作成されたMeetingSpec",
+                )
+            )
+        spec = MeetingSpec(
+            id=meeting_spec_id,
+            title=self.title,
+            counterparty=Counterparty(
+                name=self.counterparty_name,
+                email=self.counterparty_email,
+            ),
+            start_datetime=self.start_datetime,
+            end_datetime=end_datetime,
+            timezone=self.timezone,
+            candidates=[self.start_datetime],
+            evidence=evidence,
+        )
+        return MeetingRecord(
+            meeting_spec=spec,
+            external_refs=ExternalRefs(
+                meeting_spec_id=meeting_spec_id,
+                jicoo_event_type_id=event_type_id,
+            ),
+            updated_at=datetime.now(UTC),
+        )
 
 
 class JicooBooking(BaseModel):

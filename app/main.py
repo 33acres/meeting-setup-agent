@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.jicoo import JicooClient
-from app.models import JicooBooking, ScheduleUpdate
+from app.models import JicooBooking, MeetingSpecCreate, ScheduleUpdate
 from app.service import MeetingService
 from app.settings import settings
 from app.store import JsonStore
@@ -28,6 +28,16 @@ async def index() -> FileResponse:
 @app.get("/api/meeting-specs")
 async def list_meeting_specs() -> list[dict[str, Any]]:
     return [record.model_dump(mode="json") for record in store.list_records()]
+
+
+@app.post("/api/meeting-specs")
+async def create_meeting_spec(body: MeetingSpecCreate) -> dict[str, Any]:
+    meeting_spec_id = store.next_meeting_spec_id()
+    record = body.to_record(
+        meeting_spec_id=meeting_spec_id,
+        event_type_id=settings.jicoo_event_type_id,
+    )
+    return store.create(record).model_dump(mode="json")
 
 
 @app.get("/api/meeting-specs/{meeting_spec_id}")

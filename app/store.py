@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -67,6 +68,13 @@ class JsonStore:
             record.commit_state = CommitState.NOT_STARTED
             record.reply_text = None
             return self.upsert(record)
+
+    def create(self, record: MeetingRecord) -> MeetingRecord:
+        with self._lock:
+            return self.upsert(record)
+
+    def next_meeting_spec_id(self) -> str:
+        return f"meeting-{uuid.uuid4().hex[:12]}"
 
     def find_by_booking_uid(self, booking_uid: str) -> MeetingRecord | None:
         with self._lock:
