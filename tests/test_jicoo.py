@@ -16,13 +16,32 @@ async def test_create_booking_uses_jicoo_headers_and_body():
         if request.url.path == "/v1/organization_team":
             assert request.headers["X-Jicoo-Api-Key"] == "api-key"
             return httpx.Response(200, json={"data": {"slug": "team-slug", "uid": "team-uid"}})
+        if request.url.path == "/v1/event_types/42u7qtlY":
+            assert request.headers["X-Jicoo-Team"] == "team-slug"
+            return httpx.Response(404, json={"data": None, "errors": {}})
+        if request.url.path == "/v1/event_types":
+            assert request.headers["X-Jicoo-Team"] == "team-slug"
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "uid": "I10wobzhsXdW",
+                            "slug": "42u7qtlY",
+                            "locations": [{"locationId": "zoom"}],
+                        }
+                    ]
+                },
+            )
 
         assert request.url.path == "/v1/bookings"
         assert request.headers["X-Jicoo-Api-Key"] == "api-key"
         assert request.headers["X-Jicoo-Team"] == "team-slug"
         payload = request.read()
+        assert b'"eventTypeId":"I10wobzhsXdW"' in payload
         assert b'"timeZone":"Asia/Tokyo"' in payload
         assert b'"email":"tanaka@example.com"' in payload
+        assert b'"locationId":"zoom"' in payload
         assert b'"name":"' in payload
         assert b'"guests"' not in payload
         return httpx.Response(201, json={"data": {"uid": "booking-001", "status": "request"}})
@@ -45,7 +64,7 @@ async def test_create_booking_uses_jicoo_headers_and_body():
     httpx.AsyncClient = fake_async_client
     try:
         booking = await client.create_booking(
-            event_type_id="event-type-001",
+            event_type_id="42u7qtlY",
             meeting_spec=MeetingSpec(
                 id="spec-001",
                 title="株式会社サンプル 田中様 打ち合わせ",
