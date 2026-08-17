@@ -19,10 +19,15 @@ Jicooの予約リクエスト制を前提にしたMeeting Setup AgentのPhase 1�
 
 ```bash
 JICOO_API_KEY=your_api_key
-JICOO_EVENT_TYPE_ID=your_event_type_id
+JICOO_EVENT_TYPE_ID=your_event_type_id_or_booking_page_url
+JICOO_TEAM=optional_team_slug_or_uid
 JICOO_WEBHOOK_SECRET=your_webhook_secret
 DATA_FILE=data/store.json
 ```
+
+`JICOO_EVENT_TYPE_ID` は `42u7qtlY` のようなID、または
+`https://www.jicoo.com/t/.../e/42u7qtlY` のような予約ページURLを指定できます。
+`JICOO_TEAM` は未指定の場合、Organization Team APIから自動取得します。
 
 ## 起動
 

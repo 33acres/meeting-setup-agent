@@ -79,7 +79,7 @@ class JsonStore:
         if not self.path.exists():
             return []
         raw = json.loads(self.path.read_text(encoding="utf-8"))
-        return [MeetingRecord.model_validate(item) for item in raw]
+        return [self._normalize_record(MeetingRecord.model_validate(item)) for item in raw]
 
     def _write_records(self, records: list[MeetingRecord]) -> None:
         payload = [record.model_dump(mode="json") for record in records]
@@ -113,3 +113,11 @@ class JsonStore:
             jicoo_event_type_id=self.event_type_id,
         )
         return MeetingRecord(meeting_spec=spec, external_refs=refs)
+
+    def _normalize_record(self, record: MeetingRecord) -> MeetingRecord:
+        if (
+            record.external_refs.jicoo_event_type_id == "demo-event-type"
+            and self.event_type_id != "demo-event-type"
+        ):
+            record.external_refs.jicoo_event_type_id = self.event_type_id
+        return record
