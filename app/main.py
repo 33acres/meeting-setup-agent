@@ -52,6 +52,7 @@ async def create_meeting_spec(body: MeetingSpecCreate) -> dict[str, Any]:
     record = body.to_record(
         meeting_spec_id=meeting_spec_id,
         event_type_id=settings.jicoo_event_type_id,
+        default_counterparty_email=settings.default_counterparty_email,
     )
     return store.create(record).model_dump(mode="json")
 

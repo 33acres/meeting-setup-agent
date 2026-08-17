@@ -55,11 +55,9 @@ async function createMeeting(event) {
   const payload = {
     title: formData.get("title"),
     counterparty_name: formData.get("counterparty_name"),
-    counterparty_email: formData.get("counterparty_email"),
     start_datetime: new Date(startValue).toISOString(),
     duration_minutes: Number(formData.get("duration_minutes") || 30),
-    evidence_quote: formData.get("evidence_quote") || "実際にMTGが決まったため",
-    evidence_reason: "ユーザー入力で作成",
+    memo: formData.get("memo") || "",
   };
   const response = await fetch("/api/meeting-specs", {
     method: "POST",

@@ -37,6 +37,10 @@ class Settings(BaseModel):
     jicoo_base_url: str = os.getenv("JICOO_BASE_URL", "https://api.jicoo.com")
     data_file: Path = Path(os.getenv("DATA_FILE", "data/store.json"))
     static_dir: Path = Path(os.getenv("STATIC_DIR", "static"))
+    default_counterparty_email: str = os.getenv(
+        "DEFAULT_COUNTERPARTY_EMAIL",
+        "no-reply@example.com",
+    )
 
 
 settings = Settings()

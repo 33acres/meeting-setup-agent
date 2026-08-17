@@ -30,10 +30,6 @@
             <input id="form-name" name="counterparty_name" required />
           </label>
           <label>
-            メール
-            <input id="form-email" name="counterparty_email" type="email" required />
-          </label>
-          <label>
             開始日時
             <input id="form-start" name="start_datetime" type="datetime-local" step="900" required />
           </label>
@@ -42,8 +38,8 @@
             <input id="form-duration" name="duration_minutes" type="number" min="15" max="240" step="15" value="30" required />
           </label>
           <label class="wide">
-            根拠
-            <input id="form-evidence" name="evidence_quote" />
+            メモ
+            <input id="form-memo" name="memo" />
           </label>
           <button class="primary-button compact" type="submit">作成</button>
         </form>

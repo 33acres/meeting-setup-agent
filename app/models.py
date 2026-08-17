@@ -87,12 +87,11 @@ class ScheduleUpdate(BaseModel):
 class MeetingSpecCreate(BaseModel):
     title: str
     counterparty_name: str
-    counterparty_email: EmailStr
+    counterparty_email: EmailStr | None = None
     start_datetime: datetime
     duration_minutes: int = Field(default=30, ge=15, le=240)
     timezone: str = "Asia/Tokyo"
-    evidence_quote: str = ""
-    evidence_reason: str = ""
+    memo: str = ""
 
     @field_validator("start_datetime")
     @classmethod
@@ -101,14 +100,20 @@ class MeetingSpecCreate(BaseModel):
             raise ValueError("start_datetime must be on a 15-minute boundary")
         return value
 
-    def to_record(self, *, meeting_spec_id: str, event_type_id: str) -> MeetingRecord:
+    def to_record(
+        self,
+        *,
+        meeting_spec_id: str,
+        event_type_id: str,
+        default_counterparty_email: str,
+    ) -> MeetingRecord:
         end_datetime = self.start_datetime + timedelta(minutes=self.duration_minutes)
         evidence = []
-        if self.evidence_quote or self.evidence_reason:
+        if self.memo:
             evidence.append(
                 Evidence(
-                    quote=self.evidence_quote or "ユーザー入力",
-                    reason=self.evidence_reason or "入力フォームで作成されたMeetingSpec",
+                    quote=self.memo,
+                    reason="ユーザー入力メモ",
                 )
             )
         spec = MeetingSpec(
@@ -116,7 +121,7 @@ class MeetingSpecCreate(BaseModel):
             title=self.title,
             counterparty=Counterparty(
                 name=self.counterparty_name,
-                email=self.counterparty_email,
+                email=self.counterparty_email or default_counterparty_email,
             ),
             start_datetime=self.start_datetime,
             end_datetime=end_datetime,

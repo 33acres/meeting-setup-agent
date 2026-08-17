@@ -22,12 +22,15 @@ JICOO_API_KEY=your_api_key
 JICOO_EVENT_TYPE_ID=your_event_type_id_or_booking_page_url
 JICOO_TEAM=optional_team_slug_or_uid
 JICOO_WEBHOOK_SECRET=your_webhook_secret
+DEFAULT_COUNTERPARTY_EMAIL=no-reply@example.com
 DATA_FILE=data/store.json
 ```
 
 `JICOO_EVENT_TYPE_ID` は `42u7qtlY` のようなID、または
 `https://www.jicoo.com/t/.../e/42u7qtlY` のような予約ページURLを指定できます。
 `JICOO_TEAM` は未指定の場合、Organization Team APIから自動取得します。
+Jicoo API内部ではゲストメールが必要なため、画面では入力させず
+`DEFAULT_COUNTERPARTY_EMAIL` を使います。
 
 ## 起動
 

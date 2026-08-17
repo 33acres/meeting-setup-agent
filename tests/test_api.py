@@ -16,17 +16,17 @@ def test_create_meeting_spec(tmp_path, monkeypatch):
         json={
             "title": "実案件 打ち合わせ",
             "counterparty_name": "山田 太郎",
-            "counterparty_email": "yamada@example.com",
             "start_datetime": "2026-08-24T02:00:00.000Z",
             "duration_minutes": 30,
-            "evidence_quote": "8月24日11時でお願いします。",
+            "memo": "8月24日11時でお願いします。",
         },
     )
 
     assert response.status_code == 200
     payload = response.json()
     assert payload["meeting_spec"]["title"] == "実案件 打ち合わせ"
-    assert payload["meeting_spec"]["counterparty"]["email"] == "yamada@example.com"
+    assert payload["meeting_spec"]["counterparty"]["email"] == "no-reply@example.com"
+    assert payload["meeting_spec"]["evidence"][0]["quote"] == "8月24日11時でお願いします。"
     assert payload["external_refs"]["jicoo_status"] == "NOT_CREATED"
 
 
@@ -40,7 +40,6 @@ def test_create_meeting_spec_rejects_non_quarter_hour(tmp_path, monkeypatch):
         json={
             "title": "実案件 打ち合わせ",
             "counterparty_name": "山田 太郎",
-            "counterparty_email": "yamada@example.com",
             "start_datetime": "2026-08-24T02:44:00.000Z",
             "duration_minutes": 30,
         },
